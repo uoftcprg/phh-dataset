@@ -28,3 +28,27 @@ Contents:
 - All 10,000 hands played by Pluribus, published in the supplementary of Brown and Sandholm (2019).
 - 4 selections of historical poker hands.
 - 1 badugi hand from the Wikipedia page on badugi.
+
+## Scripts
+
+The scripts in `scripts/` read the hands in `data/` (extract the Zenodo archive there for the full dataset) and write their results to `results/`. Run them from the root of this repository after installing the requirements (`pip install -r requirements.txt`).
+
+| Script | What it does |
+|---|---|
+| `verify.py` | Replays every hand under the rules and checks its outcome against the recorded payoffs, winnings, or final stacks. For online hands, the implied rake must also fit the room's schedule. Prints counts per variant, player count, and outcome; anomalies go to the standard error. |
+| `mutate.py` | Injects one error at a time (wrong actor, bigger raise, changed board card, or dropped action) into sampled hands and counts how often `verify.py`'s checks catch it. |
+| `tally.py` | Counts decisions by context (street, players, position, raises, calls, facing a bet, initiative, and stack-to-pot ratio) and kind (fold, check, call, raise, or no-limit raise sizes), optionally only of players with a given number of big blinds. |
+| `compare.py` | Fits a smoothed frequency model to each tally and prints the cross-entropy of every population's test decisions under every population's model (or, with `--distance`, the total variation distance between the models' predictions). With `--streets 0` or `--streets 123`, it keeps only the decisions before or after the flop. |
+| `style.py` | Prints style statistics (opening, folding, continuation betting, bet sizes, and all-ins) for each tally. |
+| `heatmap.py` | Plots the excess cross-entropy of `compare.py`'s output. |
+| `print_stats.py` | Prints the number of hands of each variant. |
+
+The shell scripts `verify.sh`, `mutate.sh`, `tally.sh`, `compare.sh`, and `style.sh` run them on the populations of the paper, and `compare.sh` also draws its figures. For example:
+
+```sh
+bash scripts/verify.sh
+bash scripts/mutate.sh
+bash scripts/tally.sh
+bash scripts/compare.sh
+bash scripts/style.sh
+```
